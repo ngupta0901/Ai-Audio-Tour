@@ -1,0 +1,7 @@
+openai
+openai-agents
+pydantic
+pydantic_core
+python-dotenv
+rich
+streamlit
