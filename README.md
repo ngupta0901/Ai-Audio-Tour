@@ -6,11 +6,21 @@ A conversational voice agent system that generates immersive, self-guided audio 
 
 ## 🌟 Overview
 
-The AI Audio Tour Agent orchestrates a sophisticated multi-agent system to deliver personalized, location-specific audio tours. Each specialized agent contributes unique expertise—from historical narratives to architectural insights, cultural exploration, and culinary recommendations—creating a comprehensive, engaging experience tailored to user preferences.
+The AI Audio Tour Agent orchestrates a sophisticated multi-agent system to deliver personalized, location-specific audio tours. Each specialized agent contributes unique expertise—from historical narratives to architectural insights, cultural exploration, and culinary recommendations—creating a comprehensive, engaging experience tailored to user preferences and **geographic context**.
+
+**Key Differentiator**: All content is deeply location-aware. Users specify their destination, and the system generates tours with location-specific details, landmark references, navigational context, and place-based recommendations.
 
 ---
 
 ## 🚀 Key Features
+
+### 📍 Location-Based Discovery (v2.0)
+
+- **Find Nearby Sites**: Automatically discover culturally significant locations within 200m of your current position
+- **Preference-Based Filtering**: Filter nearby sites by interest categories (History, Architecture, Culinary, Culture)
+- **Interactive Map Display**: Visual map with markers for your location and nearby points of interest
+- **Customizable Search Radius**: Adjust search distance from 50m to 500m
+- **Live Location Detection**: Use browser geolocation to automatically detect your position
 
 ### 🎙️ Multi-Agent Architecture
 
@@ -38,14 +48,29 @@ The system uses a team of specialized agents, each with distinct expertise and v
 
 ### 📍 Location-Aware, Interest-Driven Content
 
-- **Dynamic Location-Based Generation**: Content automatically adapts to user-specified locations
-- **Real-Time Web Search**: Integrated web search ensures current, relevant, and accurate information
-- **Interest Filtering**: Customizable interest categories allow users to shape tour focus and emphasis
-- **Weighted Allocation**: Content time allocations dynamically adjust based on interest preferences
+- **Precise Location Input**: Users specify their destination (city, landmark, neighborhood, address)
+- **Location-Centric Agents**: All specialist agents focus exclusively on the provided location
+- **Geographic Context**: Tours include street names, district references, and landmark-specific information
+- **Navigational Guidance**: Content provides practical direction cues ("as we walk through," "look to your left," etc.)
+- **Location-Based Recommendations**: Restaurants, cultural venues, and attractions are specific to the entered location
+- **Real-Time Web Search**: Current, location-verified information ensures up-to-date tours
+- **Dynamic Content Weighting**: Content allocations adjust based on user interests for the specific location
 
 ---
 
-### ⏱️ Flexible Tour Duration
+### 🎧 Two-Phase Tour Generation
+
+The app now splits tour creation into two distinct actions:
+
+1. **Text Generation Phase**: Create the written tour content tailored to your selected location and interests
+2. **Audio Synthesis Phase**: Convert the tour text to natural-sounding speech (with full control over when to generate audio)
+
+This separation allows you to:
+- Review and edit tour content before audio generation
+- Generate audio only when satisfied with the text
+- Manage API costs by controlling when expensive TTS operations occur
+
+---
 
 - **Multiple Duration Options**: Choose from 15, 30, or 60-minute tours
 - **Proportional Content Scaling**: Word limits and content depth scale intelligently with tour length
@@ -65,9 +90,10 @@ The system uses a team of specialized agents, each with distinct expertise and v
 
 ```
 ai_audio_tour_agent/
-├── ai_audio_tour_agent.py    # Main Streamlit application interface
+├── ai_audio_tour_agent.py    # Main Streamlit application (two-tab interface)
 ├── manager.py                 # TourManager orchestration logic
 ├── agent.py                   # Specialized agent definitions and configurations
+├── locations.py               # Location discovery and Google Places integration
 ├── printer.py                 # Status update display utilities
 ├── requirements.txt           # Python package dependencies
 └── README.md                  # This file
@@ -75,9 +101,10 @@ ai_audio_tour_agent/
 
 ### Core Components
 
-- **ai_audio_tour_agent.py**: Streamlit-based web interface for user input and audio playback
+- **ai_audio_tour_agent.py**: Streamlit app with two tabs - "Discover Nearby Sites" and "Generate Tour"
 - **manager.py**: `TourManager` class orchestrates research workflow and content generation
 - **agent.py**: Defines all specialized agents (History, Architecture, Culture, Culinary, Planner, Orchestrator)
+- **locations.py**: Location discovery utilities, nearby places finder, map integration
 - **printer.py**: `Printer` class for real-time status updates during tour generation
 
 ---
@@ -110,16 +137,19 @@ source .venv/bin/activate  # macOS/Linux
 pip install -r requirements.txt
 ```
 
-### Step 4: Configure API Key
+### Step 4: Configure API Keys
 
-#### Option A: Environment Variable
-Create a `.env` file in the project root:
-```
-OPENAI_API_KEY=your_api_key_here
-```
+#### Required: OpenAI API Key
+- Sign up at [OpenAI Platform](https://platform.openai.com/)
+- Get your API key from [API Keys page](https://platform.openai.com/api-keys)
+- Enter it in the Streamlit app's sidebar ("🔑 Settings")
 
-#### Option B: Streamlit Interface
-Launch the app and enter your API key in the sidebar settings.
+#### Optional: Google Maps & Places APIs
+- For **full functionality** of the location discovery feature, you can set:
+  - `GOOGLE_MAPS_API_KEY`: For interactive map display
+  - `GOOGLE_PLACES_API_KEY`: For finding nearby places
+
+**Note**: The app works with **mock demo data** if Google APIs aren't configured, perfect for testing!
 
 ### Step 5: Run the Application
 
@@ -133,11 +163,27 @@ The application will open in your default browser at `http://localhost:8501`.
 
 ## 📖 Usage
 
-1. **Enter Location**: Specify the location you'd like to explore (e.g., "Paris, France" or "New York City")
-2. **Select Interests**: Choose which aspects interest you most (History, Architecture, Culture, Culinary)
-3. **Choose Duration**: Select your preferred tour length (15, 30, or 60 minutes)
-4. **Generate Tour**: Click the generate button and wait for the system to create personalized content
-5. **Listen & Enjoy**: Play the generated MP3 file directly in the interface
+### Quick Start Workflow
+
+**Tab 1: Discover Nearby Sites**
+1. Select your interests (History, Architecture, Culinary, Culture)
+2. Set search radius (50m - 500m)
+3. Enter your location (or use demo coordinates)
+4. Click "Find Nearby Sites"
+5. Browse the interactive map and select a location from the list
+
+**Tab 2: Generate Tour**
+1. **Step 1 - Generate Text**: Click "📝 Generate Text Content" to create the tour text
+2. Review the generated tour content
+3. **Step 2 - Generate Audio**: Click "🎙️ Generate Audio" to convert text to speech
+4. Listen to your tour and download the MP3
+
+### Advanced Features
+
+- **Use Demo Location**: Enable to test with Times Square, NYC coordinates (no API keys needed)
+- **Custom Coordinates**: Enter any latitude,longitude pair to explore different locations
+- **Map Visualization**: Interactive map shows your location and nearby points of interest
+- **Tour Statistics**: View word count, estimated duration, and reading speed
 
 ---
 
@@ -151,21 +197,40 @@ pydantic_core          # Core Pydantic functionality
 python-dotenv          # Environment variable management
 rich                   # Rich terminal formatting
 streamlit              # Web application framework
+folium                 # Interactive maps
+streamlit-folium       # Streamlit integration for Folium
+requests               # HTTP library for API calls
 ```
 
 ---
 
 ## 🔧 How It Works
 
-### Tour Generation Pipeline
+### Location Discovery Pipeline
 
-1. **Planning Phase**: The Planner Agent analyzes user inputs and calculates optimal word limits for each agent
-2. **Research Phase**: All specialized agents conduct concurrent web searches to gather current, relevant information
-3. **Content Generation**: Agents generate conversational content within calculated word limits, styled for audio narration
-4. **Assembly Phase**: The Orchestrator Agent assembles individual sections into a cohesive narrative flow
-5. **Audio Synthesis**: The complete tour text is converted to natural-sounding speech using GPT-4o Mini TTS
+1. **Location Input**: User enters coordinates or uses browser geolocation
+2. **Nearby Places Search**: Uses Google Places API (or mock data for demo)
+3. **Interest Filtering**: Filters locations by user's selected interests
+4. **Map Display**: Shows all nearby sites on an interactive map
+5. **Location Selection**: User chooses a specific location for tour generation
+
+### Tour Generation Pipeline (Two-Phase)
+
+**Phase 1: Text Generation**
+1. User selects a location and interests
+2. Planner Agent analyzes requirements and calculates content allocation
+3. Specialist agents (History, Architecture, Culture, Culinary) research the specific location
+4. Orchestrator Agent assembles content into a cohesive narrative
+5. Final tour text is displayed for review
+
+**Phase 2: Audio Synthesis**
+1. User reviews and approves the tour text
+2. GPT-4o Mini TTS converts text to natural speech
+3. MP3 audio file is generated and available for playback/download
 
 ---
+
+## 📁 Project Structure (Updated)
 
 ## 🎯 Design Principles
 
